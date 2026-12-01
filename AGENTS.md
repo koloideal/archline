@@ -23,10 +23,19 @@ geo-координат или названий дисплеев — всё сп�
   (GTK4-сетка, awww live-превью, `--warm`/`--restore` на старте),
   `lock-screen.sh` (us-раскладка перед hyprlock), `chrome-focus.sh`,
   `screenshot.sh` (grim/slurp → `~/Pictures/Screenshots` + wl-copy),
-  `clipboard-menu.py` (cliphist-история по Super+C: кастомное GTK4-окно
-  `dev.clipboard.menu`, поиск, превью изображений, вставка в предыдущее окно
-  через Ctrl+V/Ctrl+Shift+V, fallback Shift+Insert), конфиг gammastep (geoclue2). Автологин без
+  `clipboard-menu` (бинарь на Rust из `rust/clipboard-menu`, cliphist-история
+  по Super+C: GTK4-окно `dev.clipboard.menu`, поиск, превью изображений,
+  вставка в предыдущее окно через Ctrl+V/Ctrl+Shift+V, fallback Shift+Insert),
+  конфиг gammastep (geoclue2). Автологин без
   greeter-окна; пароль только на `Super+L`/`hyprlock`.
+- `rust/clipboard-menu` — исходники меню буфера обмена (gtk4-rs, cairo-рендер,
+  обычный `gtk4::Window` без GtkApplication). Сборка: `cargo build --release`
+  в `rust/clipboard-menu`, затем `cp target/release/clipboard-menu
+  overlay/home/.local/bin/` + фрагментарный синк бандла. НЕ возвращать
+  GtkApplication и GtkSearchEntry: регистрация на D-Bus стоит ~280 мс,
+  иконка search-entry сканирует icon-theme ещё ~200 мс — это и была причина
+  медленного открытия; `GSK_RENDERER=cairo` выставляется в коде (vulkan/gl
+  на NVIDIA +150 мс первого кадра). Тайминги: `CLIPBOARD_MENU_TIMING=1`.
 - `install.sh` — запускается из live-ISO от root, стирает выбранный
   диск и ставит всё. Имя пользователя/hostname/часовой пояс спрашивает
   или берёт из `RA_USERNAME`, `RA_HOSTNAME`, `RA_TZ`. После развёртки

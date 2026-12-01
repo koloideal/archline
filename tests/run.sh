@@ -77,8 +77,8 @@ check "bash -n install.sh"    'bash -n install.sh'
 check "bash -n collect.sh"    'bash -n collect.sh'
 check "bash -n sync-repo.sh"  'bash -n sync-repo.sh'
 check "bash -n screenshot.sh" 'bash -n overlay/home/.local/bin/screenshot.sh'
-check "clipboard-menu.py syntax" 'python3 -c "import ast; ast.parse(open(\"overlay/home/.local/bin/clipboard-menu.py\").read())"'
-check "clipboard без wofi" '! grep -qi wofi overlay/home/.local/bin/clipboard-menu.py'
+check "clipboard binary в overlay" '[[ -x overlay/home/.local/bin/clipboard-menu ]]'
+check "clipboard без wofi" '! grep -qi wofi rust/clipboard-menu/src/main.rs'
 check "clipboard window rule" 'grep -q "dev.clipboard.menu" overlay/home/.config/hypr/hyprland.lua'
 check "cliphist в pacman.txt" 'grep -qw cliphist packages/pacman.txt'
 
@@ -114,7 +114,7 @@ fi
 
 B="$T/committed"
 check "hyprland.lua в бандле"   '[[ -f $B/.config/hypr/hyprland.lua ]]'
-check "clipboard-menu.py в бандле" '[[ -x $B/.local/bin/clipboard-menu.py ]]'
+check "clipboard-menu в бандле" '[[ -x $B/.local/bin/clipboard-menu ]]'
 check "screenshot.sh в бандле"  '[[ -x $B/.local/bin/screenshot.sh ]]'
 check "clipboard.css в бандле"  '[[ -f $B/.config/hypr/wofi/clipboard.css ]]'
 check "стартовых обоев >= 8"    '[[ $(find $B/Pictures/wallpapers -type f | wc -l) -ge 8 ]]'

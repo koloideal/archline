@@ -39,7 +39,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("awww-daemon")
     hl.exec_cmd(home .. "/.local/bin/wallpaper-picker.py --restore")
     hl.exec_cmd(home .. "/.local/bin/wallpaper-picker.py --warm")
-    hl.exec_cmd(home .. "/.local/bin/clipboard-menu.py --daemon")
+    hl.exec_cmd(home .. "/.local/bin/clipboard-menu --daemon")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("swayosd-server --top-margin 0.85")
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
@@ -270,7 +270,7 @@ hl.bind(mainMod .. " + SHIFT + Q", hl.dsp.exec_cmd("uwsm stop"))
 hl.bind(mainMod .. " + D", hl.dsp.exec_cmd(menu))
 -- Super + D — меню приложений
 
-hl.bind(mainMod .. " + C", hl.dsp.exec_cmd(home .. "/.local/bin/clipboard-menu.py"))
+hl.bind(mainMod .. " + C", hl.dsp.exec_cmd(home .. "/.local/bin/clipboard-menu"))
 -- Super + C — история буфера обмена
 
 hl.bind(mainMod .. " + H", hl.dsp.exec_cmd(home .. "/.local/bin/toggle-hotkeys-help.sh"))
