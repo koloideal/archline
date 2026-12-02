@@ -14,7 +14,81 @@ end
 ---- MONITORS ----
 ------------------
 
-hl.monitor({ output = "", mode = "highrr", position = "auto", scale = 1 })
+local hyprDir = hypr
+
+local wsKeyMap = {
+    monitor              = "monitor",
+    persistent           = "persistent",
+    default              = "default",
+    gapsin               = "gaps_in",
+    gapsout              = "gaps_out",
+    floatgaps            = "float_gaps",
+    decorate             = "decorate",
+    bordersize           = "border_size",
+    ["on-created-empty"] = "on_created_empty",
+    defaultName          = "default_name",
+    animation            = "animation",
+    layout               = "layout",
+}
+-- keys that were booleans in hyprlang but inverted (no_*) in lua
+local wsInverted = { shadow = "no_shadow", border = "no_border", rounding = "no_rounding" }
+
+local function wsValue(v)
+    if v == "true" then return true end
+    if v == "false" then return false end
+    return tonumber(v) or v
+end
+
+local function sourceHyprlang(path)
+    local file = io.open(path, "r")
+    if not file then return end
+    for line in file:lines() do
+        local kw, rest = line:match("^%s*(%S+)%s*=%s*(.-)%s*$")
+        if kw and rest ~= "" and line:sub(1, 1) ~= "#" then
+            local fields = {}
+            for f in rest:gmatch("[^,]+") do
+                fields[#fields + 1] = f:match("^%s*(.-)%s*$")
+            end
+
+            if kw == "monitor" then
+                if fields[2] == "disable" or fields[2] == "disabled" then
+                    hl.monitor({ output = fields[1], disabled = true })
+                else
+                    local spec = {
+                        output   = fields[1],
+                        mode     = fields[2],
+                        position = fields[3],
+                        scale    = tonumber(fields[4]) or fields[4],
+                    }
+                    -- trailing key,value pairs: transform, mirror, vrr, bitdepth, cm, ...
+                    for i = 5, #fields - 1, 2 do
+                        spec[fields[i]] = tonumber(fields[i + 1]) or fields[i + 1]
+                    end
+                    hl.monitor(spec)
+                end
+
+            elseif kw == "workspace" then
+                local spec = { workspace = fields[1] }
+                for i = 2, #fields do
+                    local k, v = fields[i]:match("^([^:]+):(.+)$")
+                    if k then
+                        if wsInverted[k] then
+                            spec[wsInverted[k]] = not (v == "true")
+                        else
+                            spec[wsKeyMap[k] or k] = wsValue(v)
+                        end
+                    end
+                end
+                hl.workspace_rule(spec)
+            end
+        end
+    end
+    file:close()
+end
+
+-- See https://wiki.hypr.land/Configuring/Basics/Monitors/
+sourceHyprlang(hyprDir .. "/monitors.conf")
+sourceHyprlang(hyprDir .. "/workspaces.conf")
 
 ---------------------
 ---- MY PROGRAMS ----
@@ -237,19 +311,6 @@ hl.window_rule({
 
 local mainMod = "SUPER"
 
--- Super + F1 — рабочий сетап (раньше scripts/workspace-setup.sh)
-hl.bind(mainMod .. " + F1", function()
-    -- Workspace 1 — Chrome
-    hl.dispatch(hl.dsp.focus({ workspace = 1 }))
-    hl.dispatch(hl.dsp.exec_cmd("google-chrome-stable"))
-    -- Workspace 3 — Telegram + Kitty
-    hl.exec_cmd("pkill -9 Telegram")
-    hl.timer(function()
-        hl.dispatch(hl.dsp.exec_cmd("/usr/bin/Telegram", { workspace = "3 silent" }))
-        hl.dispatch(hl.dsp.exec_cmd("kitty", { workspace = "3 silent" }))
-    end, { timeout = 500, type = "oneshot" })
-end)
-
 -- --- Core actions ---
 
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(terminal))
@@ -288,8 +349,11 @@ hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("hyprctl switchxkblayout all next
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.fullscreen())
 -- Super + Shift + F — полноэкранный режим
 
-hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
--- Super + V — переключить окно в плавающее/тайлинг
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd(home .. "/.local/bin/toggle-float-center.sh"))
+-- Super + V — floating/tiling + центрирование окна
+
+hl.bind(mainMod .. " + A", hl.dsp.window.pin())
+-- Super + A — pin окна поверх остальных
 
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 -- Super + P — включить/выключить pseudotile

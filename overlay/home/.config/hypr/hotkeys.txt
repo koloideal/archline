@@ -6,6 +6,7 @@ Hyprland — главные горячие клавиши
   Super + D              меню приложений
   Super + E              файловый менеджер
   Super + C              история буфера обмена
+  Super + W              выбор обоев
   Super + H              эта справка / закрыть её
   Super + L              заблокировать экран
   Super + X              меню питания
@@ -15,7 +16,8 @@ Hyprland — главные горячие клавиши
 Окна
   Super + стрелки        переключить фокус
   Super + Shift + стрелки переместить окно
-  Super + V              floating / tiling
+  Super + V              floating / tiling + центрирование
+  Super + A              pin окна поверх остальных
   Super + Shift + F      fullscreen
   Super + R              resize mode, Esc/Enter — выход
 

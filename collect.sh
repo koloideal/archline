@@ -42,6 +42,8 @@ PATHS=(
 
 # Заменены Lua-конфигом (overlay/home/.config/hypr/hyprland.lua) или не нужны в бандле:
 # привязаны к конкретной машине (state-файлы, закладки, старый wallpaper-бэкенд).
+# monitors.conf/workspaces.conf читает lua-шим, но они машинно-зависимы —
+# в бандл не входят, на новой машине пишутся руками.
 LEGACY=(
   .config/hypr/hyprland.conf
   .config/hypr/monitors.conf
@@ -67,6 +69,9 @@ done
 
 for p in "${LEGACY[@]}"; do rm -f "$DEST/$p"; done
 rmdir "$DEST/.config/hypr/scripts" 2>/dev/null || true
+
+# бэкапы и lock-файлы (bar-theme, murmur, ручные правки) в бандл не нужны
+find "$DEST" \( -name '*.bak' -o -name '*.lock' -o -name '*-bak' \) -delete
 
 mkdir -p "$DEST/.local/share/tg-theme"
 if [[ -f "$SRC/Downloads/gruvbox.tdesktop-theme" ]]; then
