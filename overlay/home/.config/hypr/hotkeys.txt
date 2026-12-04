@@ -31,6 +31,8 @@ Workspaces
 Скриншоты и медиа
   Print                  скриншот экрана в ~/Pictures/Screenshots
   Shift + Print          скриншот области в ~/Pictures/Screenshots
+  Ctrl + Print           запись экрана / остановить
+  Ctrl + Shift + Print   запись области / остановить
   Volume/Brightness      громкость/яркость с OSD
   Media keys             play/pause/next/prev/stop
 

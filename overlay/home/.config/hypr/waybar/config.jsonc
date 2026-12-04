@@ -18,6 +18,7 @@
         "hyprland/workspaces"
     ],
     "modules-right": [
+        "custom/screenrecord",
         "network",
         "battery",
         "custom/powerprofile",
@@ -30,6 +31,14 @@
         "format": "󰐥",
         "tooltip": false,
         "on-click": "$HOME/.local/bin/power-menu.sh"
+    },
+
+    "custom/screenrecord": {
+        "exec": "$HOME/.local/bin/screen-record.sh waybar",
+        "return-type": "json",
+        "hide-empty-text": true,
+        "on-click": "$HOME/.local/bin/screen-record.sh stop",
+        "on-click-right": "$HOME/.local/bin/screen-record.sh open-dir"
     },
 
 

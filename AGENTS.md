@@ -23,6 +23,11 @@ geo-координат или названий дисплеев — всё сп�
   (GTK4-сетка, awww live-превью, `--warm`/`--restore` на старте),
   `lock-screen.sh` (us-раскладка перед hyprlock), `chrome-focus.sh`,
   `screenshot.sh` (grim/slurp → `~/Pictures/Screenshots` + wl-copy),
+  `screen-record.sh` (gpu-screen-recorder, fallback wf-recorder; Ctrl+Print —
+  монитор, Ctrl+Shift+Print — область через freeze hyprpicker+slurp, повторный
+  хоткей останавливает через SIGINT; waybar `custom/screenrecord` показывает таймер.
+  Важно: фоновые дети внутри lock-секции запускаются с `9>&-`, иначе унаследованный
+  flock держится всю запись и toggle/stop молча не срабатывает),
   `clipboard-menu` (бинарь на Rust из `rust/clipboard-menu`, cliphist-история
   по Super+C: GTK4-окно `dev.clipboard.menu`, поиск, превью изображений,
   вставка в предыдущее окно через Ctrl+V/Ctrl+Shift+V, fallback Shift+Insert;

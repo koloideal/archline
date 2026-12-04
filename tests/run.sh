@@ -59,12 +59,12 @@ EOF
   chmod +x "$bindir/gsettings"
 
   if command -v dbus-run-session >/dev/null 2>&1; then
-    env HOME="$fakehome" XDG_CONFIG_HOME="$fakehome/.config" \
+    /usr/bin/env HOME="$fakehome" XDG_CONFIG_HOME="$fakehome/.config" \
       XDG_CACHE_HOME="$fakehome/.cache" XDG_STATE_HOME="$fakehome/.local/state" \
       XDG_RUNTIME_DIR="$rundir" PATH="$bindir:$PATH" \
       dbus-run-session -- Hyprland --verify-config -c "$cfg"
   else
-    env -u DBUS_SESSION_BUS_ADDRESS HOME="$fakehome" \
+    /usr/bin/env -u DBUS_SESSION_BUS_ADDRESS HOME="$fakehome" \
       XDG_CONFIG_HOME="$fakehome/.config" XDG_CACHE_HOME="$fakehome/.cache" \
       XDG_STATE_HOME="$fakehome/.local/state" XDG_RUNTIME_DIR="$rundir" \
       PATH="$bindir:$PATH" Hyprland --verify-config -c "$cfg"
@@ -77,6 +77,7 @@ check "bash -n install.sh"    'bash -n install.sh'
 check "bash -n collect.sh"    'bash -n collect.sh'
 check "bash -n sync-repo.sh"  'bash -n sync-repo.sh'
 check "bash -n screenshot.sh" 'bash -n overlay/home/.local/bin/screenshot.sh'
+check "bash -n screen-record.sh" 'bash -n overlay/home/.local/bin/screen-record.sh'
 check "clipboard binary в overlay" '[[ -x overlay/home/.local/bin/clipboard-menu ]]'
 check "clipboard без wofi" '! grep -qi wofi rust/clipboard-menu/src/main.rs'
 check "clipboard window rule" 'grep -q "dev.clipboard.menu" overlay/home/.config/hypr/hyprland.lua'
@@ -116,6 +117,7 @@ B="$T/committed"
 check "hyprland.lua в бандле"   '[[ -f $B/.config/hypr/hyprland.lua ]]'
 check "clipboard-menu в бандле" '[[ -x $B/.local/bin/clipboard-menu ]]'
 check "screenshot.sh в бандле"  '[[ -x $B/.local/bin/screenshot.sh ]]'
+check "screen-record.sh в бандле" '[[ -x $B/.local/bin/screen-record.sh ]]'
 check "clipboard.css в бандле"  '[[ -f $B/.config/hypr/wofi/clipboard.css ]]'
 check "стартовых обоев >= 8"    '[[ $(find $B/Pictures/wallpapers -type f | wc -l) -ge 8 ]]'
 check "дефолтная обоина"        '[[ -f $B/.config/hypr/wallpapers/girl-2.png ]]'
@@ -154,6 +156,74 @@ missing=$(grep -oP 'local/bin/\K[A-Za-z0-9._-]+' overlay/home/.config/hypr/hyprl
     [[ "$b" == firstrun.sh ]] && continue   # генерится в deploy_dotfiles
     [[ -e "overlay/home/.local/bin/$b" ]] || echo "$b"; done)
 check "все ~/.local/bin из lua есть в overlay" '[[ -z "$missing" ]]'
+
+# ---------- screen-record.sh: mock area toggle ----------
+step "screen-record.sh: area toggle (mock)"
+mockbin="$T/record-bin"
+mockout="$T/record-out"
+mockrun="$T/record-runtime"
+mkdir -p "$mockbin" "$mockout" "$mockrun"
+chmod 700 "$mockrun"
+cat > "$mockbin/hyprctl" <<'EOF'
+#!/usr/bin/env bash
+if [[ "${1:-}" == monitors ]]; then
+  printf '%s\n' '[{"x":0,"y":0,"width":1920,"height":1080,"scale":1,"transform":0,"name":"eDP-1","focused":true,"activeWorkspace":{"id":1}}]'
+elif [[ "${1:-}" == clients ]]; then
+  printf '%s\n' '[{"workspace":{"id":1},"at":[100,100],"size":[640,360]}]'
+fi
+EOF
+cat > "$mockbin/slurp" <<'EOF'
+#!/usr/bin/env bash
+printf '200,200 1x1\n'
+EOF
+cat > "$mockbin/hyprpicker" <<'EOF'
+#!/bin/sh
+exec sleep 1000
+EOF
+cat > "$mockbin/gpu-screen-recorder" <<'EOF'
+#!/usr/bin/env python3
+import os, sys, time
+open(os.environ["SCREEN_RECORD_MOCK_ARGS"], "w").write(" ".join(sys.argv[1:]))
+out = ""
+if "-o" in sys.argv:
+    out = sys.argv[sys.argv.index("-o") + 1]
+if out:
+    open(out, "wb").write(b"mock-video")
+while True:
+    time.sleep(1)
+EOF
+cat > "$mockbin/gsr-kms-server" <<'EOF'
+#!/bin/sh
+exit 0
+EOF
+cat > "$mockbin/getcap" <<'EOF'
+#!/bin/sh
+echo 'cap_sys_admin=ep'
+EOF
+cat > "$mockbin/notify-send" <<'EOF'
+#!/bin/sh
+exit 0
+EOF
+cat > "$mockbin/ffmpeg" <<'EOF'
+#!/bin/sh
+exit 1
+EOF
+chmod +x "$mockbin/"*
+rm -f "$mockrun/archline-screenrecord"/{pid,path,mode,backend,started} 2>/dev/null || true
+sr_start="$(PATH="$mockbin:$PATH" XDG_RUNTIME_DIR="$mockrun" SCREEN_RECORD_DIR="$mockout" SCREEN_RECORD_MOCK_ARGS="$T/record-args" \
+  timeout 8 bash overlay/home/.local/bin/screen-record.sh area 2>/dev/null || true)"
+sleep 0.2
+sr_stop="$(PATH="$mockbin:$PATH" XDG_RUNTIME_DIR="$mockrun" SCREEN_RECORD_DIR="$mockout" SCREEN_RECORD_MOCK_ARGS="$T/record-args" \
+  timeout 8 bash overlay/home/.local/bin/screen-record.sh stop 2>/dev/null || true)"
+sr_status="$(PATH="$mockbin:$PATH" XDG_RUNTIME_DIR="$mockrun" SCREEN_RECORD_DIR="$mockout" \
+  bash overlay/home/.local/bin/screen-record.sh status 2>/dev/null || true)"
+check "area start/stop возвращает один файл" '[[ -n "$sr_start" && "$sr_start" == "$sr_stop" ]]'
+check "click snap → window geometry" 'grep -q -- "-w 640x360+100+100" "$T/record-args"'
+check "state после stop inactive" '[[ "$sr_status" == inactive ]]'
+check "record packages в pacman.txt" 'grep -qw gpu-screen-recorder packages/pacman.txt && grep -qw hyprpicker packages/pacman.txt && grep -qw wf-recorder packages/pacman.txt'
+check "record binds в hyprland.lua" 'grep -q "CTRL + Print" overlay/home/.config/hypr/hyprland.lua && grep -q "CTRL + SHIFT + Print" overlay/home/.config/hypr/hyprland.lua'
+check "record waybar module" 'grep -q "custom/screenrecord" overlay/home/.config/hypr/waybar/config.jsonc && grep -q "#custom-screenrecord" overlay/home/.config/hypr/waybar/style.css'
+check "record hotkeys в справке" 'grep -q "Ctrl + Print" overlay/home/.config/hypr/hotkeys.txt'
 
 # ---------- install.sh: функции ----------
 step "install.sh: pkgs"

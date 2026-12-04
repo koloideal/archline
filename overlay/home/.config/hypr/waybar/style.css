@@ -48,6 +48,7 @@ window#waybar {
 #network,
 #battery,
 #custom-powerprofile,
+#custom-screenrecord,
 #language {
     padding-left: 10px;
     padding-right: 10px;
@@ -63,6 +64,10 @@ window#waybar {
 
 #battery.critical:not(.charging) {
     color: @color_accent;
+}
+
+#custom-screenrecord {
+    color: #fb4934;
 }
 
 #custom-powerprofile.performance {

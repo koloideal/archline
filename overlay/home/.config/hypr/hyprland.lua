@@ -410,6 +410,12 @@ hl.bind("Print", hl.dsp.exec_cmd(home .. "/.local/bin/screenshot.sh full"))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd(home .. "/.local/bin/screenshot.sh area"))
 -- Shift + Print — скриншот области в ~/Pictures/Screenshots + буфер обмена
 
+hl.bind("CTRL + Print", hl.dsp.exec_cmd(home .. "/.local/bin/screen-record.sh full"))
+-- Ctrl + Print — запись/остановка записи всего экрана
+
+hl.bind("CTRL + SHIFT + Print", hl.dsp.exec_cmd(home .. "/.local/bin/screen-record.sh area"))
+-- Ctrl + Shift + Print — запись/остановка записи области
+
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("swayosd-client --playerctl play-pause"))
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("swayosd-client --playerctl play-pause"))
 hl.bind("XF86AudioStop", hl.dsp.exec_cmd("swayosd-client --playerctl stop"))

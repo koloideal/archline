@@ -9,7 +9,7 @@ pavucontrol playerctl brightnessctl swayosd ddcutil ffmpeg
 # Графика: mesa всегда; NVIDIA-блок install.sh пропускает без NVIDIA, AMD дополняет сам
 mesa vulkan-intel intel-media-driver nvidia-open-dkms nvidia-utils nvidia-prime egl-wayland libva-nvidia-driver
 # Hyprland и окружение
-hyprland hypridle hyprlock awww uwsm greetd xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
+hyprland hypridle hyprlock awww uwsm gpu-screen-recorder hyprpicker wf-recorder greetd xdg-desktop-portal-hyprland xdg-desktop-portal-gtk
 xdg-user-dirs qt5-wayland qt6-wayland waybar wofi swaync kitty grim slurp wl-clipboard cliphist
 gammastep geoclue udiskie polkit-gnome wev power-profiles-daemon python-gobject
 # Файлы, архивы, съёмные носители
