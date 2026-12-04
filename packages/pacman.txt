@@ -22,7 +22,7 @@ nwg-look qt6ct kvantum kvantum-theme-materia papirus-icon-theme archlinux-xdg-me
 noto-fonts noto-fonts-emoji noto-fonts-cjk ttf-jetbrains-mono ttf-jetbrains-mono-nerd ttf-cascadia-code
 ttf-cascadia-code-nerd ttf-nerd-fonts-symbols ttf-firacode-nerd
 # Шелл и терминальные утилиты
-zsh zsh-autosuggestions zsh-syntax-highlighting starship eza bat fastfetch hyfetch macchina btop tree
+zsh zsh-autosuggestions zsh-syntax-highlighting starship eza bat fastfetch hyfetch macchina btop tree jq
 # Dev
 git git-lfs github-cli neovim
 # Повседневные приложения

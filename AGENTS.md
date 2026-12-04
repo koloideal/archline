@@ -13,7 +13,7 @@ geo-координат или названий дисплеев — всё сп�
   «моя система из коробки» для тех, кто ставит как есть.
 - `overlay/home` — файлы, написанные руками: `hyprland.lua`
   (Lua-конфиг, Hyprland >= 0.55), `hypridle.conf`, `hyprlock.conf`
-  приходит из собранных, Waybar `config.jsonc`/`style.css`,
+  (фон `starry-sky.png` из стартовых обоев), Waybar `config.jsonc`/`style.css`,
   `power-menu.sh`, `power-profile.sh`, `happ-autostart.sh` +
   `autostart/Happ.desktop`, `toggle-hotkeys-help.sh` + `hotkeys.txt`/`hotkeys.lesskey`,
   `wallpapers/girl-2.png` (дефолт; `~/.config/hypr/wallpaper` хранит
@@ -25,7 +25,8 @@ geo-координат или названий дисплеев — всё сп�
   `screenshot.sh` (grim/slurp → `~/Pictures/Screenshots` + wl-copy),
   `clipboard-menu` (бинарь на Rust из `rust/clipboard-menu`, cliphist-история
   по Super+C: GTK4-окно `dev.clipboard.menu`, поиск, превью изображений,
-  вставка в предыдущее окно через Ctrl+V/Ctrl+Shift+V, fallback Shift+Insert),
+  вставка в предыдущее окно через Ctrl+V/Ctrl+Shift+V, fallback Shift+Insert;
+  повторный Super+C закрывает уже открытое окно по pid из `hyprctl clients`),
   конфиг gammastep (geoclue2). Автологин без
   greeter-окна; пароль только на `Super+L`/`hyprlock`.
 - `rust/clipboard-menu` — исходники меню буфера обмена (gtk4-rs, cairo-рендер,

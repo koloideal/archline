@@ -255,6 +255,49 @@ fn active_window() -> serde_json::Value {
     serde_json::from_slice(&out.stdout).unwrap_or(serde_json::Value::Null)
 }
 
+/// Return the pid of an already-open picker window, if Hyprland has one.
+fn existing_window_pid() -> Option<i64> {
+    let out = Command::new("hyprctl")
+        .args(["clients", "-j"])
+        .stderr(Stdio::null())
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let clients: serde_json::Value = serde_json::from_slice(&out.stdout).ok()?;
+    let this_pid = std::process::id() as i64;
+    clients.as_array()?.iter().find_map(|client| {
+        let class = client.get("class").and_then(|v| v.as_str()).unwrap_or("");
+        let initial_class = client
+            .get("initialClass")
+            .and_then(|v| v.as_str())
+            .unwrap_or("");
+        if class != APP_ID && initial_class != APP_ID {
+            return None;
+        }
+        client
+            .get("pid")
+            .and_then(|v| v.as_i64())
+            .filter(|pid| *pid > 0 && *pid != this_pid)
+    })
+}
+
+/// Super+C acts as a toggle: a second invocation closes the open picker.
+/// The picker is ephemeral, so terminating its process is equivalent to Escape:
+/// no clipboard state lives in the UI process itself.
+fn close_existing_window() -> bool {
+    let Some(pid) = existing_window_pid() else { return false };
+    Command::new("kill")
+        .arg(pid.to_string())
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false)
+}
+
 fn lua_escape(v: &str) -> String {
     v.replace('\\', "\\\\").replace('"', "\\\"")
 }
@@ -455,6 +498,9 @@ fn main() {
     }
     if !ensure_daemon() {
         std::process::exit(1);
+    }
+    if close_existing_window() {
+        std::process::exit(0);
     }
 
     // cairo renderer: vulkan/gl init on NVIDIA costs ~150 ms on first frame
